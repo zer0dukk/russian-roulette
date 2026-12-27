@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>러시안룰렛 1:1</title>
+<meta name="description" content="방 코드로 친구와 하는 1:1 도트 러시안룰렛">
+<meta property="og:title" content="러시안룰렛 1:1"><meta property="og:description" content="방 코드로 들어와서 한 판!">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23000' stroke='%23fff'/%3E%3Cg fill='%23000' stroke='%23fff'%3E%3Ccircle cx='8' cy='3.8' r='1.8' fill='%23ff2a3a'/%3E%3Ccircle cx='11.6' cy='5.9' r='1.8'/%3E%3Ccircle cx='11.6' cy='10.1' r='1.8'/%3E%3Ccircle cx='8' cy='12.2' r='1.8'/%3E%3Ccircle cx='4.4' cy='10.1' r='1.8'/%3E%3Ccircle cx='4.4' cy='5.9' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="font.css"><link rel="stylesheet" href="style.css">
+</head>
+<body data-page="title">
+<main>
+  <div class="scr">
+    <canvas id="screen" width="320" height="240" tabindex="0" aria-label="게임 화면"></canvas>
+    <h1 data-on="title">러시안룰렛</h1>
+    <section class="panel" data-on="title">
+      <label class="row"><span>이름</span><input id="name" maxlength="6" autocomplete="off" placeholder="여섯 글자까지"></label>
+      <button id="make" class="main" type="button">방 만들기</button>
+      <form id="entry" class="row"><input id="codein" aria-label="방 코드" placeholder="방 코드" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="join">들어가기</button></form>
+      <p class="msg" role="status"></p>
+      <button id="help" class="plain" type="button">규칙과 소리</button>
+    </section>
+    <section class="panel" data-on="lobby" hidden>
+      <p class="cap">방 코드</p><output id="code"></output>
+      <p id="who" role="status"></p>
+      <div class="row"><span>목숨</span><div id="lives"><button type="button" value="5">5</button><button type="button" value="10">10</button><button type="button" value="15">15</button></div></div>
+      <div class="row" id="range"><span>총알</span><div><small>최소</small><button type="button" data-i="0" data-d="-1" aria-label="최소 총알 줄이기">−</button><output id="least"></output><button type="button" data-i="0" data-d="1" aria-label="최소 총알 늘리기">+</button></div><div><small>최대</small><button type="button" data-i="1" data-d="-1" aria-label="최대 총알 줄이기">−</button><output id="most"></output><button type="button" data-i="1" data-d="1" aria-label="최대 총알 늘리기">+</button></div></div>
+      <div class="row two"><button id="share" type="button">초대 링크 보내기</button><button id="start" class="main" type="button">시작</button></div>
+      <p class="msg"></p>
+      <div class="row two"><button id="help2" class="plain" type="button">규칙과 소리</button><button class="plain leave" type="button">나가기</button></div>
+    </section>
+    <section class="panel" data-on="end" hidden>
+      <p id="verdict"></p><p id="score"></p>
+      <button id="again" class="main" type="button">한 번 더</button>
+      <p class="msg" role="status"></p>
+      <button class="plain leave" type="button">나가기</button>
+    </section>
+    <div id="lost" class="float" hidden><p>상대의 연결이 끊겼다. 돌아오기를 기다리는 중…</p><button id="claim" type="button" hidden>내 승리로 끝내기</button></div>
+    <div id="sure" class="float" hidden><p>지금 나가면 진다. 나갈까?</p><div class="row two"><button id="stay" class="main" type="button">계속 한다</button><button id="go" type="button">나간다</button></div></div>
+  </div>
+  <div id="acts" data-on="game" hidden></div>
+  <p id="keys" data-on="game" hidden><span>방향키 고르기 · Z 결정 · X 뒤로</span><button id="quit" class="plain" type="button">나가기</button></p>
+</main>
+<div id="rules" role="dialog" aria-modal="true" aria-label="규칙과 소리" hidden><div>
+  <h2>규칙</h2>
+  <ol>
+    <li>총알 수(실탄 + 공포탄)는 방장이 정한 범위에서 실린더마다 무작위로 정해진다. 실탄은 언제나 절반보다 적다. 몇 발인지는 보이지만 순서는 아무도 모른다.</li>
+    <li>나에게 쏴서 찰칵이면 한 번 더 쏘고, 판돈이 1 오른다. (최대 4)</li>
+    <li>상대에게 쏘면 터지든 안 터지든 차례가 넘어가고, 판돈은 1로 돌아간다.</li>
+    <li>터지면 맞은 쪽이 판돈만큼 목숨을 잃는다. 목숨이 먼저 다 꺼지면 진다.</li>
+    <li>속임수는 한 차례에 하나. 새 실린더마다 네 개까지 다시 채운다.</li>
+    <li>45초 안에 고르지 않으면 상대에게 쏜다.</li>
+  </ol>
+  <h2>속임수</h2><dl id="tricks"></dl>
+  <h2>소리</h2>
+  <label class="row"><span>음악</span><input id="bgm" type="range" min="0" max="10"></label>
+  <label class="row"><span>효과음</span><input id="sfx" type="range" min="0" max="10"></label>
+  <button id="close" class="main" type="button">닫기</button>
+</div></div>
+<script src="art.js"></script><script src="base.js"></script><script src="engine.js"></script><script src="rules.js"></script><script src="table.js"></script><script src="duel.js"></script><script src="net.js"></script><script src="game.js"></script>
+</body>
+</html>
