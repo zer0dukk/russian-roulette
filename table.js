@@ -8,6 +8,7 @@ function duelShatter(D, w, n) { D.bits = D.bits || []; for (let k = 0; k < n; k+
 // Gun space: x = towards the muzzle, y = up, z = sideways; the cylinder turns about the x axis through 0,0
 const GUN = { w: 320, h: 172, len: { peek: 2.7, undo: 2.1, trash: 2.4, flip: 2.5, amp: 2.9, pill: 2.7 } };
 const GRAMP = { steel: ['#0d0a16', '#241d38', '#3f365c', '#665a8e', '#9d90c8', '#e6dcff'], dark: ['#07050c', '#120d1e', '#1f1832', '#322850', '#4c3f74', '#8576b4'], wood: ['#1c0a14', '#3c1626', '#632539', '#8c3c4c', '#b4606a', '#eaa0a0'], gold: ['#3a2210', '#6e4218', '#a87028', '#dca848', '#ffe08a', '#fffbe0'], hole: ['#020104', '#020104', '#020104', '#07050c', '#0c0916', '#120d1e'], red: ['#3a0614', '#7a0c22', '#b81a30', '#ff2a3a', '#ff7a80', '#ffe0e0'], amber: ['#2e0e04', '#6a280a', '#a84a14', '#e07a28', '#ffb45c', '#fff0c8'], white: ['#3c3648', '#6e6680', '#a8a0b8', '#d8d0e4', '#f4f0ff', '#ffffff'], grey: ['#1e1b26', '#3c3648', '#5e566e', '#8c849c', '#bcb4cc', '#f4f0ff'], hot: ['#7a0c22', '#c02030', '#ff4a48', '#ff9a58', '#ffe08a', '#ffffff'] };
+let gunPaint = {};   // the ramps of the player whose gun is shown (look.js)
 let gunR = null, gunRim = 1; const gunCyls = {};
 const gunU32 = c => { const v = parseInt(c.slice(1), 16); return (0xff000000 | (v & 255) << 16 | (v & 0xff00) | v >> 16) >>> 0; };
 function gunMesh(fn) {   // a mesh = list of [ramp, 9 numbers]; lathe = turned about an axis along x, slab = a flat outline given a thickness with bevelled edges
@@ -68,7 +69,7 @@ const gunProj = (m, x, y, z) => { const X = m[0] * x + m[1] * y + m[2] * z + m[3
 function gunRaster(list) {   // list = [[mesh, matrix, { material: ramp name or null }, heat, neg]] -> canvas; neg = the x up to which the colours are turned over
   const { w, h } = GUN, B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   if (!gunR) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h); gunR = { c, x, im, px: new Uint32Array(im.data.buffer), z: new Float32Array(w * h), id: new Uint8Array(w * h), ramp: Object.fromEntries(Object.entries(GRAMP).map(([k, v]) => [k, v.map(gunU32)])), front: gunU32('#ffffff'), rim: gunU32('#d0489a') }; }
-  const { px, z, id, ramp, rim, front } = gunR; px.fill(0); z.fill(-1e9); id.fill(0);
+  const { px, z, id, rim, front } = gunR, ramp = { ...gunR.ramp, ...gunPaint }, shift = 1e4 - Math.floor(performance.now() / 60); px.fill(0); z.fill(-1e9); id.fill(0);
   list.forEach(([mesh, m, mats, heat = 0, neg = null], part) => { for (const t of mesh) {
     let mat = t[0]; if (mats && mat in mats) mat = mats[mat]; const R = ramp[mat]; if (!R) continue;
     const V = [1, 4, 7].map(i => { const x = t[i], y = t[i + 1], q = t[i + 2]; return [m[0] * x + m[1] * y + m[2] * q + m[3], m[4] * x + m[5] * y + m[6] * q + m[7], m[8] * x + m[9] * y + m[10] * q + m[11]]; }), [a, b, c] = V;
@@ -79,7 +80,7 @@ function gunRaster(list) {   // list = [[mesh, matrix, { material: ramp name or 
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const X = x + .5, Y = y + .5, u = ((B2[0] - X) * (C[1] - Y) - (B2[1] - Y) * (C[0] - X)) / ar, q = ((C[0] - X) * (A[1] - Y) - (C[1] - Y) * (A[0] - X)) / ar, r = 1 - u - q; if (u < -.001 || q < -.001 || r < -.001) continue;
       const Z = u * A[2] + q * B2[2] + r * C[2], i = y * w + x; if (Z <= z[i]) continue; z[i] = Z; id[i] = part + 1; const d = (B4[(y & 3) * 4 + (x & 3)] + .5) / 16;
-      px[i] = edge > .35 + d * .3 ? rim : (heat > d ? ramp.hot : R)[Math.max(0, Math.min(5, Math.floor(v + d * .75 - .1)))];
+      px[i] = edge > .35 + d * .3 ? rim : (heat > d ? ramp.hot : R.bow ? R.bow[(((x + y + shift) >> 3) % 8 + 8) % 8] : R)[Math.max(0, Math.min(5, Math.floor(v + d * .75 - .1)))];
       if (neg !== null) { const mx = u * t[1] + q * t[4] + r * t[7]; if (mx < neg - 1.6) px[i] = (~px[i] & 0xffffff | 0xff000000) >>> 0; else if (mx < neg) px[i] = front; }
     }
   } });

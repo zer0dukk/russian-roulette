@@ -5,8 +5,7 @@ const TRICKS = {
   undo: ['되돌리기', '방금 쏜 탄을 약실로 되감는다. 무엇인지 둘 다 안다.'],
   trash: ['버리기', '지금 약실의 탄을 빼서 버린다. 무엇이었는지 둘 다 본다.'],
   flip: ['반전', '지금 약실의 실탄은 공포탄으로, 공포탄은 실탄으로 바뀐다.'],
-  amp: ['증폭', '이번 발이 터지면 목숨을 1개 더 가져간다.'],
-  pill: ['알약', '목숨 2개 회복 60%, 1개 회복 20%, 1개 감소 20%.'] };
+  amp: ['증폭', '이번 발이 터지면 목숨을 1개 더 가져간다.'] };
 const other = w => w === 'a' ? 'b' : 'a';
 const rnd = n => { const u = new Uint32Array(1); crypto.getRandomValues(u); return Math.floor(u[0] / 4294967296 * n); };
 function newMatch(max, first, range = RULES.n) {
@@ -27,7 +26,6 @@ function whyNot(s, w, k) {
   if (k === 'undo' && s.flipped) return '뒤집은 약실이 있어서 되돌릴 수 없다.';
   if (k === 'undo' && !(s.i > 0 && s.out[s.i - 1] !== 'trash')) return '되돌릴 발이 없다. 방금 쏜 약실이 있어야 한다.';
   if (k === 'trash' && s.count - s.i < 2) return '마지막 한 발은 버릴 수 없다.';
-  if (k === 'pill' && s.life[w] >= s.max) return '목숨이 이미 가득 차 있다.';
   return '';
 }
 function act(S, w, a) {   // a = { self } or { trick }. Returns what happened, as a list of events, or null if it is not allowed
@@ -41,8 +39,6 @@ function act(S, w, a) {   // a = { self } or { trick }. Returns what happened, a
     if (k === 'trash') { e.val = S.ch[S.i]; S.out[S.i] = 'trash'; S.i++; S.know = {}; S.flipped = false; }
     if (k === 'flip') { S.ch[S.i] = 1 - S.ch[S.i]; S.flipped = true; }
     if (k === 'amp') S.amp = true;
-    if (k === 'pill') { const r = rnd(10), l = S.life[w]; S.life[w] = Math.max(0, Math.min(S.max, l + (r < 6 ? 2 : r < 8 ? 1 : -1))); e.got = S.life[w] - l; }
-    if (S.life[w] <= 0) S.over = foe;
     put(e);
   } else {
     const self = !!a.self, to = self ? w : foe, bang = !!S.ch[S.i], loss = bang ? S.stake + (S.amp ? RULES.amp : 0) : 0, stake = S.stake, was = S.i;

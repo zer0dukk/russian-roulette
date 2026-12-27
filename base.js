@@ -19,12 +19,14 @@ function audioInit() {
   SFXG = AC.createGain(); SFXG.connect(AC.destination); MUSG = AC.createGain(); MUSG.connect(AC.destination); setVol('sfx', VOL.sfx); Music.want && Music.play();
 }
 addEventListener('pointerdown', audioInit, true); document.addEventListener('visibilitychange', () => { if (AC && !document.hidden) AC.resume(); });
-// the user's track, looped without a gap: exactly 188 beats at 168 a minute, after the silence an mp3 has in front
-const Music = { want: false, src: null, buf: null, g: null,
+// the user's whole song: the first part (188 beats at 168 a minute), then the second one (phase 2 in ILLUSION). It starts again at beat 388 while its end still rings on
+const Music = { want: false, on: null, got: null,
+  load() { return this.raw = this.raw || fetch('bgm/boss3_all.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(e => { this.raw = null; throw e; }); },
   async play() {
-    this.want = true; if (!AC || this.src) return; const id = this.src = {};
-    try { this.buf = this.buf || await fetch('bgm/boss3_1.mp3').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))); } catch (_) { if (this.src === id) this.src = null; return; }
-    if (!this.want || this.src !== id) return; const n = AC.createBufferSource(), len = 188 * 60 / 168, lo = this.buf.duration - len > .03 ? 1057 / 44100 : 0; n.buffer = this.buf; n.loop = true; n.loopStart = lo; n.loopEnd = Math.min(this.buf.duration, lo + len);
-    this.g = AC.createGain(); n.connect(this.g); this.g.connect(MUSG); n.start(0, lo); this.src = n;
+    this.want = true; if (!AC || this.on) return; const me = this.on = { srcs: [] };
+    try { this.got = this.got || await this.load().then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).then(b => { let i = b.length; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); let j = 0; while (j < i && Math.abs(d[j]) < .001) j++; i = j; } return { b, lo: i / b.sampleRate }; }); } catch (_) { this.raw = null; if (this.on === me) this.on = null; return; }
+    if (!this.want || this.on !== me) return; const { b, lo } = this.got, every = 388 * 60 / 168 - lo; me.g = AC.createGain(); me.g.connect(MUSG); let next = AC.currentTime + .05;
+    const pump = () => { while (next < AC.currentTime + every) { const n = AC.createBufferSource(); n.buffer = b; n.connect(me.g); n.start(next, lo); me.srcs.push(n); n.onended = () => { me.srcs = me.srcs.filter(q => q !== n); }; next += every; } };   // the next pass is always waiting already
+    pump(); me.t = setInterval(pump, 1000);
   },
-  stop() { this.want = false; const n = this.src; this.src = null; if (n && n.stop) { this.g.gain.setTargetAtTime(0, AC.currentTime, .25); n.stop(AC.currentTime + 1.5); } } };
+  stop() { this.want = false; const m = this.on; this.on = null; if (!m || !m.g) return; clearInterval(m.t); m.g.gain.setTargetAtTime(0, AC.currentTime, .25); for (const n of m.srcs) n.stop(AC.currentTime + 1.5); } };

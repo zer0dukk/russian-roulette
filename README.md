@@ -8,7 +8,8 @@
 - https 주소여야 한다. 파일을 더블클릭해서 여는 방식(file://)으로는 음악이 나오지 않고 초대 링크도 쓸 수 없다.
 
 ## 구조
-- `rules.js` 규칙, `net.js` 방 연결, `game.js` 메뉴와 방 진행, `duel.js` 대전 화면, `table.js` / `engine.js` / `art.js` ILLUSION에서 가져온 그림과 소리
+- `rules.js` 규칙, `net.js` 방 연결, `game.js` 메뉴와 방 진행, `duel.js` 대전 화면, `look.js` 캐릭터와 총 꾸미기, `table.js` / `engine.js` / `art.js` ILLUSION에서 가져온 그림과 소리
 - 연결은 Supabase Realtime 방송 채널(`net.js` 맨 위 주소)을 쓴다. 데이터베이스에는 아무것도 저장하지 않는다. 주소에 든 키는 공개용(publishable) 키다.
 - 방을 만든 사람의 기기가 규칙을 진행하고, 상대에게는 볼 수 있는 정보만 보낸다.
+- 파일을 고쳐서 올릴 때는 `index.html`의 `?v=` 값을 함께 바꾼다. (브라우저에 남은 옛 파일이 섞이지 않게)
 - 글자를 새로 넣어도 `font_full.woff2`가 있어서 깨지지 않는다.

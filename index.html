@@ -7,7 +7,7 @@
 <meta name="description" content="방 코드로 친구와 하는 1:1 도트 러시안룰렛">
 <meta property="og:title" content="러시안룰렛 1:1"><meta property="og:description" content="방 코드로 들어와서 한 판!">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23000' stroke='%23fff'/%3E%3Cg fill='%23000' stroke='%23fff'%3E%3Ccircle cx='8' cy='3.8' r='1.8' fill='%23ff2a3a'/%3E%3Ccircle cx='11.6' cy='5.9' r='1.8'/%3E%3Ccircle cx='11.6' cy='10.1' r='1.8'/%3E%3Ccircle cx='8' cy='12.2' r='1.8'/%3E%3Ccircle cx='4.4' cy='10.1' r='1.8'/%3E%3Ccircle cx='4.4' cy='5.9' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="font.css"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="font.css?v=20261227d"><link rel="stylesheet" href="style.css?v=20261227d">
 </head>
 <body data-page="title">
 <main>
@@ -19,7 +19,7 @@
       <button id="make" class="main" type="button">방 만들기</button>
       <form id="entry" class="row"><input id="codein" aria-label="방 코드" placeholder="방 코드" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="join">들어가기</button></form>
       <p class="msg" role="status"></p>
-      <button id="help" class="plain" type="button">규칙과 소리</button>
+      <div class="row two"><button class="plain dress" type="button">캐릭터 · 총 꾸미기</button><button id="help" class="plain" type="button">규칙과 소리</button></div>
     </section>
     <section class="panel" data-on="lobby" hidden>
       <p class="cap">방 코드</p><output id="code"></output>
@@ -28,7 +28,11 @@
       <div class="row" id="range"><span>총알</span><div><small>최소</small><button type="button" data-i="0" data-d="-1" aria-label="최소 총알 줄이기">−</button><output id="least"></output><button type="button" data-i="0" data-d="1" aria-label="최소 총알 늘리기">+</button></div><div><small>최대</small><button type="button" data-i="1" data-d="-1" aria-label="최대 총알 줄이기">−</button><output id="most"></output><button type="button" data-i="1" data-d="1" aria-label="최대 총알 늘리기">+</button></div></div>
       <div class="row two"><button id="share" type="button">초대 링크 보내기</button><button id="start" class="main" type="button">시작</button></div>
       <p class="msg"></p>
-      <div class="row two"><button id="help2" class="plain" type="button">규칙과 소리</button><button class="plain leave" type="button">나가기</button></div>
+      <div class="row two"><button class="plain dress" type="button">꾸미기</button><button id="help2" class="plain" type="button">규칙과 소리</button><button class="plain leave" type="button">나가기</button></div>
+    </section>
+    <section class="panel" data-on="look" hidden>
+      <div id="rows"></div>
+      <div class="row two"><button id="dice" type="button">무작위</button><button id="done" class="main" type="button">완료</button></div>
     </section>
     <section class="panel" data-on="end" hidden>
       <p id="verdict"></p><p id="score"></p>
@@ -58,6 +62,6 @@
   <label class="row"><span>효과음</span><input id="sfx" type="range" min="0" max="10"></label>
   <button id="close" class="main" type="button">닫기</button>
 </div></div>
-<script src="art.js"></script><script src="base.js"></script><script src="engine.js"></script><script src="rules.js"></script><script src="table.js"></script><script src="duel.js"></script><script src="net.js"></script><script src="game.js"></script>
+<script src="art.js?v=20261227d"></script><script src="base.js?v=20261227d"></script><script src="engine.js?v=20261227d"></script><script src="rules.js?v=20261227d"></script><script src="table.js?v=20261227d"></script><script src="look.js?v=20261227d"></script><script src="duel.js?v=20261227d"></script><script src="net.js?v=20261227d"></script><script src="game.js?v=20261227d"></script>
 </body>
 </html>
