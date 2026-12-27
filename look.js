@@ -15,8 +15,8 @@ const SETS = [['아이스크림', 7, 9, 6, 1, 3], ['연분홍 긴 머리', 7, 10
 const wearSet = (l, s) => [s[1], s[2], s[3], s[4], l[4], l[5], s[5], l[7], l[8]], setOf = l => SETS.findIndex(s => wearSet(l, s).join() === l.join());
 const HAIRS = ['503c40 967e7c 685254', '463022 7e5c42 5a402c', '2c2222 5a4846 3c2e2e', 'a8883e e2ca7a c4a652', '969ca6 d0d4dc b0b6c0', '222a6c 485ab4 2e3a8c', '7c1e2c c84a50 982c38', 'c0708e f0b4c8 d48aa6', '3e8c7e 98d8c4 58a894',
   'a6d8f6 dcf2ff 82bce2|eea4d0 fbd0e8 d280b4|half', 'f6d2df fff0f5 e0b0c2', '58a0ea 90c8fc 3f82cc|fce0a4 fff2cc e4be78|inner', '82786f aaa096 685e56', 'eeedf8 ffffff c8c8dc', '4060d6 7090f6 2e46ae'];
-// where the second hair colour goes, on the head as in frame 0
-const TONE = { half: (x, y) => x > 25 - Math.max(0, y - 10) / 4, inner: (x, y) => y >= 24 && y < 36 && x < 38 || y === 7 && x > 23 && x < 26 || y === 8 && x > 24 && x < 28 || y === 9 && x > 25 && x < 28 || y === 10 && x === 27 || x > 40 && x < 43 && y > 16 };
+// where the second hair colour goes, on the head as in frame 0. half = one colour on each side of the head: looking right shows the right side (blue), looking left the left one (pink), never both (user)
+const TONE = { half: (x, y, flip) => !flip, inner: (x, y) => y >= 24 && y < 36 && x < 38 || y === 7 && x > 23 && x < 26 || y === 8 && x > 24 && x < 28 || y === 9 && x > 25 && x < 28 || y === 10 && x === 27 || x > 40 && x < 43 && y > 16 };
 const EYES = ['2c3462', '322c28', '1e6e46', '604296', 'aa2832', 'b07a14', '3c8cc0 7cc4e8 b0589c e494cc', '5c1a74 e8302c', '2c2cb0 6088f4', '4a4a50 7c7c84', '2430b0 d47ce8'];   // one colour, upper and lower half, or both halves of each eye
 const CLOTHES = ['24232c 3e3e4c 18171e 5a5a6c 100f15', 'c8c8d4 f0f0f6 a6a6b4 ffffff 82828f', '686034 827a4a 58502a b0aa78 463c28', '2c5c58 467c76 204846 96beb8 163634', '2a3868 40549a 1e2850 7c90d0 161e3c', '8c2434 b84452 6c1828 e08890 501020', 'ac98cc c4b2de 8c78b0 e2d6f0 6c5a90', 'b48c2c d8b450 94701e f4dc90 705414'];   // cloth, light, dark, shine, deep
 // a metal in six steps from dark to shine, like GRAMP in table.js
@@ -67,10 +67,10 @@ function manOf(look, frame, flip) {   // the name in IMG of this player in this 
   const stamp = ([px, py, rows]) => rows.split('|').forEach((r, j) => [...r].forEach((k, i) => { if (k !== '.') put(px + i, py + j, key[k] || rgb(PAL[k === 'x' || k === 'y' ? (k === 'x') === (oy === 0) ? 'w' : 'N' : k])); }));
   if (wear.some(w => w !== MOON && w !== LEAF)) { for (let j = -3; j < 5; j++) for (let i = j < 4 ? 20 : 29; i < 34; i++) put(i, j, null); for (let i = 22; i < 29; i++) put(i, 3, rgb(PAL['#'])); put(28, 4, rgb(PAL['#'])); }   // the tuft makes room
   if (more) stamp(more); wear.forEach(stamp);
-  const [one, two, zone] = HAIRS[look[1]].split('|').map((p, i) => i < 2 ? p.split(' ').map(rgb) : TONE[p]), cloth = CLOTHES[look[3]].split(' ').map(rgb), e = EYES[look[2]].split(' ').map(rgb), eye = e.length === 4 ? e : [e[0], e[1] || e[0], e[0], e[1] || e[0]];
+  const [one, two, zone] = HAIRS[look[1]].split('|').map((p, i) => i < 2 ? p.split(' ').map(rgb) : TONE[p]), cloth = CLOTHES[look[3]].split(' ').map(rgb), e = EYES[look[2]].split(' ').map(rgb), eye = e.length === 4 ? flip ? [e[2], e[3], e[0], e[1]] : e : [e[0], e[1] || e[0], e[0], e[1] || e[0]];
   for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3] || d[i + 1] !== 0 || d[i + 2] !== 255) continue; const hx = i / 4 % c.width - ox - SIDE, hy = Math.floor(i / 4 / c.width) - TOP - oy, k = d[i];
-    const v = k < 4 ? (zone && zone(hx, hy) ? two : one)[k - 1] : k === 4 ? eye[(hx > 23 ? 2 : 0) + (hy > 20 ? 1 : 0)] : cloth[k - 10]; if (v) [d[i], d[i + 1], d[i + 2]] = v;
+    const v = k < 4 ? (zone && zone(hx, hy, flip) ? two : one)[k - 1] : k === 4 ? eye[(hx > 23 ? 2 : 0) + (hy > 20 ? 1 : 0)] : cloth[k - 10]; if (v) [d[i], d[i + 1], d[i + 2]] = v;
   }
   if (flip) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; x.putImageData(im, 0, 0); const y = o.getContext('2d'); y.translate(c.width, 0); y.scale(-1, 1); y.drawImage(c, 0, 0); IMG[n] = o; return n; }
   x.putImageData(im, 0, 0); IMG[n] = c; return n;

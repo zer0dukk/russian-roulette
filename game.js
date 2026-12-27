@@ -162,9 +162,9 @@ cv.addEventListener('pointermove', e => { const L = B.list; if (!L || e.pointerT
 // ---------------- the picture behind the menu: the room, two players, a cylinder that turns
 const rival = [1, 1, 1, 2, 0, 0, 0, 0, 0];   // 행인, across the table on the title
 const menuBack = T => { const D = B.duel; B.duel = null; drawDuelBack(T); B.duel = D; };
-function drawLookScene(T) {   // dressing up: three times as big, going through the poses, with the gun beside it
+function drawLookScene(T) {   // dressing up: three times as big, going through the poses, seen from your side and then from the other player's, with the gun beside it
   menuBack(T); if (demoD) { gunPaint = demoD.gun && demoD.gun.k === 'pill' ? pillOf(myLook) : paintOf(myLook); drawDuelGun(demoD); rect(0, 172, W, 68, '#000'); if (demoD.gun) { const k = demoD.gun.k; text(k === 'load' ? '장전' : `「${TRICKS[k][0]}」`, 160, 182, '#d9b8ff', 'center'); } return; }
-  const t = T % 7, p = t < 3.4 ? 'idle' : t < 5 ? 'aim' : t < 6.4 ? 'self' : 'hit'; spr(manOf(myLook, animIdle(POSE[p], T), true), 78 - (25 + SIDE) * 3, 172 - (47 + TOP) * 3, 3);
+  const t = T % 7, p = t < 3.4 ? 'idle' : t < 5 ? 'aim' : t < 6.4 ? 'self' : 'hit'; spr(manOf(myLook, animIdle(POSE[p], T), T % 14 < 7), 78 - (25 + SIDE) * 3, 172 - (47 + TOP) * 3, 3);
   const m = gunM = gunM || gunModel(), G = gm.of(gm.rx(.28), gm.ry(Math.sin(T * .9) * .7), gm.at(-12, 4, 0)), c = { ...GCAM }; gunPaint = { ...paintOf(myLook), ...pillOf(myLook) }; Object.assign(GCAM, { px: 1.12, cx: 226, cy: 74 });
   ctx.drawImage(gunRaster([[m.body, G], [gunCyl(6), gm.of(G, gm.rx(T * 1.2))], [m.ham, gm.of(G, gm.at(-19, 3, 0))], ...[[0, 'red'], [Math.PI, 'white']].map(([a, s]) => [m.half, gm.of(gm.at(-58, 40 + Math.sin(T * 2) * 2, 20), gm.rz(.35), gm.ry(Math.sin(T * .9) * .5 + a), gm.rx(T)), { s }])]), 0, 0); Object.assign(GCAM, c); rect(0, 170, W, 70, '#000');
 }
