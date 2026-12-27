@@ -10,9 +10,6 @@ const LOOKS = [
   ['알약 앞쪽', ['빨강', '하양', '검정', '금색', '파랑', '분홍', '초록', '보라', '하늘', '무지개']],
   ['알약 뒤쪽', ['하양', '빨강', '검정', '금색', '파랑', '분홍', '초록', '보라', '하늘', '무지개']]];
 const ROWS = [0, 1, 6, 2, 3, 4, 5, 7, 8];
-// the six characters the user drew, one press each (gun, grip and pill stay as they are): hair style, hair colour, eyes, clothes, headwear
-const SETS = [['아이스크림', 7, 9, 6, 1, 1], ['연분홍 긴 머리', 7, 10, 7, 1, 5], ['새싹', 6, 11, 8, 1, 4], ['회갈색 단발', 5, 12, 9, 1, 0], ['밤하늘', 1, 13, 10, 1, 6], ['베레모', 1, 14, 4, 1, 7]];
-const wearSet = (l, s) => [s[1], s[2], s[3], s[4], l[4], l[5], s[5], l[7], l[8]], setOf = l => SETS.findIndex(s => wearSet(l, s).join() === l.join());
 const HAIRS = ['503c40 967e7c 685254', '463022 7e5c42 5a402c', '2c2222 5a4846 3c2e2e', 'a8883e e2ca7a c4a652', '969ca6 d0d4dc b0b6c0', '222a6c 485ab4 2e3a8c', '7c1e2c c84a50 982c38', 'c0708e f0b4c8 d48aa6', '3e8c7e 98d8c4 58a894',
   'a6d8f6 dcf2ff 82bce2|eea4d0 fbd0e8 d280b4|half', 'f6d2df fff0f5 e0b0c2', '58a0ea 90c8fc 3f82cc|fce0a4 fff2cc e4be78|inner', '82786f aaa096 685e56', 'eeedf8 ffffff c8c8dc', '4060d6 7090f6 2e46ae'];
 // where the second hair colour goes, on the head as in frame 0. half = one colour on each side of the head: looking right shows the right side (blue), looking left the left one (pink), never both (user)

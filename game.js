@@ -124,7 +124,6 @@ function dress() {   // the page with the rows; a change is sent at once, so the
   const row = (name, text, turn) => { const e = document.createElement('div'), n = document.createElement('span'), v = document.createElement('output'); e.className = 'row pick'; n.textContent = name; v.textContent = text();
     const b = [-1, 1].map(d => { const q = document.createElement('button'); q.type = 'button'; q.textContent = d < 0 ? '◀' : '▶'; q.setAttribute('aria-label', `${name} ${d < 0 ? '이전' : '다음'}`); q.onclick = () => { turn(d); all.forEach(f => f()); set(); }; return q; });
     e.append(n, b[0], v, b[1]); box.append(e); all.push(() => { v.textContent = text(); }); }, all = [];
-  row('캐릭터', () => setOf(myLook) < 0 ? '직접 꾸미기' : SETS[setOf(myLook)][0], d => { const k = setOf(myLook), n = SETS.length; myLook = wearSet(myLook, SETS[k < 0 ? (d > 0 ? 0 : n - 1) : (k + d + n) % n]); });
   for (const i of ROWS) { const [name, o] = LOOKS[i]; row(name, () => o[myLook[i]], d => { myLook = myLook.map((q, k) => k === i ? (q + d + o.length) % o.length : q); }); }
   const show = $('show'); show.textContent = ''; for (const k of ['load', ...Object.keys(TRICKS)]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = k === 'load' ? '장전' : TRICKS[k][0]; b.onclick = () => demo(k); show.append(b); }
   $('dice').onclick = () => { myLook = anyLook(); set(); dress(); }; page('look');
