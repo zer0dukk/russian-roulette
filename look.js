@@ -6,12 +6,12 @@ const LOOKS = [
   ['옷 색', ['검정', '하양', '올리브', '청록', '남색', '빨강', '연보라', '노랑']],
   ['총 색', ['보라 강철', '은색', '검정', '금색', '빨강', '파랑', '분홍', '초록', '무지개']],
   ['손잡이 색', ['적갈색', '검정', '하양', '금색', '파랑', '분홍', '초록', '무지개']],
-  ['머리장식', ['없음', '체리와 콘', '초승달', '체리, 콘, 초승달', '새싹', '나뭇잎 리본', '새싹과 나뭇잎', '바보털', '밤하늘 새싹', '빨간 베레모']],
+  ['머리장식', ['없음', '체리와 콘', '새싹', '나뭇잎 리본', '새싹과 나뭇잎', '바보털', '밤하늘 새싹', '빨간 베레모']],
   ['알약 앞쪽', ['빨강', '하양', '검정', '금색', '파랑', '분홍', '초록', '보라', '하늘', '무지개']],
   ['알약 뒤쪽', ['하양', '빨강', '검정', '금색', '파랑', '분홍', '초록', '보라', '하늘', '무지개']]];
 const ROWS = [0, 1, 6, 2, 3, 4, 5, 7, 8];
 // the six characters the user drew, one press each (gun, grip and pill stay as they are): hair style, hair colour, eyes, clothes, headwear
-const SETS = [['아이스크림', 7, 9, 6, 1, 3], ['연분홍 긴 머리', 7, 10, 7, 1, 7], ['새싹', 6, 11, 8, 1, 6], ['회갈색 단발', 5, 12, 9, 1, 0], ['밤하늘', 1, 13, 10, 1, 8], ['베레모', 1, 14, 4, 1, 9]];
+const SETS = [['아이스크림', 7, 9, 6, 1, 1], ['연분홍 긴 머리', 7, 10, 7, 1, 5], ['새싹', 6, 11, 8, 1, 4], ['회갈색 단발', 5, 12, 9, 1, 0], ['밤하늘', 1, 13, 10, 1, 6], ['베레모', 1, 14, 4, 1, 7]];
 const wearSet = (l, s) => [s[1], s[2], s[3], s[4], l[4], l[5], s[5], l[7], l[8]], setOf = l => SETS.findIndex(s => wearSet(l, s).join() === l.join());
 const HAIRS = ['503c40 967e7c 685254', '463022 7e5c42 5a402c', '2c2222 5a4846 3c2e2e', 'a8883e e2ca7a c4a652', '969ca6 d0d4dc b0b6c0', '222a6c 485ab4 2e3a8c', '7c1e2c c84a50 982c38', 'c0708e f0b4c8 d48aa6', '3e8c7e 98d8c4 58a894',
   'a6d8f6 dcf2ff 82bce2|eea4d0 fbd0e8 d280b4|half', 'f6d2df fff0f5 e0b0c2', '58a0ea 90c8fc 3f82cc|fce0a4 fff2cc e4be78|inner', '82786f aaa096 685e56', 'eeedf8 ffffff c8c8dc', '4060d6 7090f6 2e46ae'];
@@ -48,11 +48,11 @@ const PILLS = [GRAMP.red, GRAMP.white, ramp(260, .15, .55), ramp(42, .75, 1.05),
 // ---- drawn on top of the head: the place is where the top left corner falls on frame 0; h l m = hair, digits = PAL
 const PAL = { '#': '120e16', r: 'd8344c', R: 'f8909c', c: 'a87c62', C: 'c89c7c', k: '644236', b: '8cc8f0', B: 'd8f2ff', g: '8cc070', G: 'bce094', d: '5a8c48', t: '5c8ea8', n: '2420a0', N: '4a48e0', w: 'fff4ec', p: 'e0b4f0', s: '7c86b8', q: '8c1428', Q: 'b42c40', v: '5e0c1c' };
 const CHERRY = [22, -4, '....dd|..dd..|.####.|#rRrr#|#Rrrr#|#rrrr#|.####.'], CONE = [28, -6, '..........##|........##C#|.......#Ck#.|.....##kCc#.|....#CckcC#.|...#kCckck#.|..#CckcCck#.|.#kCckckcc#.|.#Cckcckck#.|..#kcckcc#..|...######...'],
-  MOON = [8, 9, '..###...|.#B#....|#Bb#....|#Bb#..##|#bBb##b#|.#bbbb#.|..####..'], SPROUT = [23, -9, '.....####|....#Gg#|...#Gdg#|...#gdg#|...#dg#.|....##..|...d....|..d.....|..d.....|..d.....|..dd....|...d....'],
+  SPROUT = [23, -9, '.....####|....#Gg#|...#Gdg#|...#gdg#|...#dg#.|....##..|...d....|..d.....|..d.....|..d.....|..dd....|...d....'],
 LEAF = [34, 9, '.....###|...##Gg#|..#Ggdg#|.#ggdg#.|.#gdg#..|#dd##...|#dd#....|.#gG#...|.#gdG#..|..#gdg#.|...####.'], CURL = [22, -5, '......####|....##llh#|...#lh###.|..#lh#....|..#hh#....|..#hm#....|..#hhm#...|...#hhh...'],
   NIGHT = [22, -10, '..ttt.......|.tnnnt......|.tnxnt......|.tNnnt..ttt.|.tyNnt.tnnyt|.tNNxttnxnnt|..tNNtNNnnt.|..tpNpNNtt..|...twwptt...|...tww......|...s........|..s.........|..s.........|..s.........'],   // a sprout with the night sky in its leaves; x and y are stars that take turns
   BERET = [23, -2, '....#######.....|..##QQQQQQq##...|.#QQQqqqqqqqq##.|#QQqqqqqqqqqqqv#|#qqqqqqqqqqqqqv#|.#qqqqqqqqqqqvv#|..##vqqqqqqvvvv#|....###vvvvvvv#.|.......#######..'];
-const WEAR = [[], [CHERRY, CONE], [MOON], [CHERRY, CONE, MOON], [SPROUT], [LEAF], [SPROUT, LEAF], [CURL], [NIGHT], [BERET]];
+const WEAR = [[], [CHERRY, CONE], [SPROUT], [LEAF], [SPROUT, LEAF], [CURL], [NIGHT], [BERET]];
 const LONG = [29, 20, [...Array(25)].map((_, y) => { const w = 10 + (y >> 2), end = y > 20 ? y - 20 : 0; return [...Array(w)].map((_, x) => x === w - 1 ? '#' : x === 0 ? (y > 4 ? '#' : 'h') : end && (x + 1) % 5 < end ? (y > 21 && (x + 1) % 5 < end - 1 ? '.' : '#') : x === w - 2 ? 'l' : (x === 4 || x === 8) && y > 3 ? 'm' : 'h').join(''); }).join('|')];
 // hair styles made of an older one: [style, what is added]
 const STYLE = { 5: [1, [28, 17, 'hhhhhhhhhhl#|hhhhhhhhhhl#|hhhhhhhhhhl#|.hhhhhhhhhl#|.hhhhhhhhhl#|.hhhmhhhhhl#|.hhhmhhhhll#|.#hhmhhmhhl#|.#hhm#hmhhm#|..#hm#hm#hm#|..#h#.#h#.##|...#...#....']], 6: [1, [36, 12, '..#####....|.#lllhh##..|#hhhhhhhh#.|#mhhhhhhhl#|#mhhhhhhhl#|.#mhhhhhhl#|..#mhhhhhl#|..#mhhhhhl#|...#hhmhhh#|...#hhmhhh#|...#hm#hhh#|....#h##hm#|....#h#.#h#|.....#..#h#|.........#.']], 7: [4, LONG] };
@@ -65,7 +65,7 @@ function manOf(look, frame, flip) {   // the name in IMG of this player in this 
   const x = c.getContext('2d'), rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), key = { h: [1, 0, 255], l: [2, 0, 255], m: [3, 0, 255] }; x.drawImage(s, SIDE, TOP);
   const im = x.getImageData(0, 0, c.width, c.height), d = im.data, put = (hx, hy, v) => { const X = hx + ox + SIDE, Y = hy + oy + TOP; if (X >= 0 && Y >= 0 && X < c.width && Y < c.height) { const i = (Y * c.width + X) * 4; d[i + 3] = v ? 255 : 0; if (v) [d[i], d[i + 1], d[i + 2]] = v; } };
   const stamp = ([px, py, rows]) => rows.split('|').forEach((r, j) => [...r].forEach((k, i) => { if (k !== '.') put(px + i, py + j, key[k] || rgb(PAL[k === 'x' || k === 'y' ? (k === 'x') === (oy === 0) ? 'w' : 'N' : k])); }));
-  if (wear.some(w => w !== MOON && w !== LEAF)) { for (let j = -3; j < 5; j++) for (let i = j < 4 ? 20 : 29; i < 34; i++) put(i, j, null); for (let i = 22; i < 29; i++) put(i, 3, rgb(PAL['#'])); put(28, 4, rgb(PAL['#'])); }   // the tuft makes room
+  if (wear.some(w => w !== LEAF)) { for (let j = -3; j < 5; j++) for (let i = j < 4 ? 20 : 29; i < 34; i++) put(i, j, null); for (let i = 22; i < 29; i++) put(i, 3, rgb(PAL['#'])); put(28, 4, rgb(PAL['#'])); }   // the tuft makes room
   if (more) stamp(more); wear.forEach(stamp);
   const [one, two, zone] = HAIRS[look[1]].split('|').map((p, i) => i < 2 ? p.split(' ').map(rgb) : TONE[p]), cloth = CLOTHES[look[3]].split(' ').map(rgb), e = EYES[look[2]].split(' ').map(rgb), eye = e.length === 4 ? flip ? [e[2], e[3], e[0], e[1]] : e : [e[0], e[1] || e[0], e[0], e[1] || e[0]];
   for (let i = 0; i < d.length; i += 4) {
@@ -75,5 +75,6 @@ function manOf(look, frame, flip) {   // the name in IMG of this player in this 
   if (flip) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; x.putImageData(im, 0, 0); const y = o.getContext('2d'); y.translate(c.width, 0); y.scale(-1, 1); y.drawImage(c, 0, 0); IMG[n] = o; return n; }
   x.putImageData(im, 0, 0); IMG[n] = c; return n;
 }
-let myLook; try { myLook = cleanLook(JSON.parse(localStorage.getItem('rr_look')) || anyLook()); } catch (_) { myLook = anyLook(); }
-const keepLook = () => { try { localStorage.setItem('rr_look', JSON.stringify(myLook)); } catch (_) { } }; keepLook();
+const oldLook = l => { if (l && l[6] > 1) l[6] = [0, 1][l[6] - 2] ?? l[6] - 2; return l; };   // saved before the moon headwear (2, 3) was taken out
+let myLook; try { myLook = cleanLook(JSON.parse(localStorage.getItem('rr_look2')) || oldLook(JSON.parse(localStorage.getItem('rr_look'))) || anyLook()); } catch (_) { myLook = anyLook(); }
+const keepLook = () => { try { localStorage.setItem('rr_look2', JSON.stringify(myLook)); } catch (_) { } }; keepLook();
