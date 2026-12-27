@@ -80,7 +80,7 @@ function gunRaster(list) {   // list = [[mesh, matrix, { material: ramp name or 
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const X = x + .5, Y = y + .5, u = ((B2[0] - X) * (C[1] - Y) - (B2[1] - Y) * (C[0] - X)) / ar, q = ((C[0] - X) * (A[1] - Y) - (C[1] - Y) * (A[0] - X)) / ar, r = 1 - u - q; if (u < -.001 || q < -.001 || r < -.001) continue;
       const Z = u * A[2] + q * B2[2] + r * C[2], i = y * w + x; if (Z <= z[i]) continue; z[i] = Z; id[i] = part + 1; const d = (B4[(y & 3) * 4 + (x & 3)] + .5) / 16;
-      px[i] = edge > .35 + d * .3 ? rim : (heat > d ? ramp.hot : R.bow ? R.bow[(((x + y + shift) >> 3) % 8 + 8) % 8] : R)[Math.max(0, Math.min(5, Math.floor(v + d * .75 - .1)))];
+      px[i] = edge > .35 + d * .3 ? rim : R.fx && heat <= d ? R.fx(u * t[1] + q * t[4] + r * t[7], u * t[2] + q * t[5] + r * t[8], u * t[3] + q * t[6] + r * t[9], v, d) : (heat > d ? ramp.hot : R.bow ? R.bow[(((x + y + shift) >> 3) % 8 + 8) % 8] : R)[Math.max(0, Math.min(5, Math.floor(v + d * .75 - .1)))];
       if (neg !== null) { const mx = u * t[1] + q * t[4] + r * t[7]; if (mx < neg - 1.6) px[i] = (~px[i] & 0xffffff | 0xff000000) >>> 0; else if (mx < neg) px[i] = front; }
     }
   } });
@@ -227,7 +227,7 @@ function duelShell(x, y, live, hot) {   // live = pointed tip, blank = flat; red
 }
 const plate = (s, x, y, col) => { const w = lineImg(s, col, 1).width; rect(x - w / 2 - 3, y, w + 6, 14, '#000'); text(s, x, y + 1, col, 'center'); };
 function duelLivesOf(D, w) {   // one side's lives over its head, and the arrow when it is its turn
-  const sc = D.sc, T = performance.now() / 1000, [x, y] = w === 'hero' ? [70, 68] : [252, 58];
+  const sc = D.sc, T = performance.now() / 1000, [x, y] = w === 'hero' ? [70, 58] : [252, 58];
   const n = w === 'boss' ? D.max : DUEL[w], per = 10, rows = Math.ceil(n / per); if (sc && sc.black > .5 && w === 'boss') return;   // eight to a row
   for (let k = 0; k < n; k++) { const r = Math.floor(k / per), m = Math.min(per, n - r * per), X = Math.round(x - m * 4) + 1 + (k % per) * 8, Y = y - (rows - 1 - r) * 9; if (k % per === 0) rect(X - 2, Y - 2, m * 8 + 2, 10, '#000');
     const on = k < D.life[w], f = D.lost && D.lost.who === w && k >= D.life[w] && k < D.life[w] + D.lost.n && Math.floor(D.lost.t * 14) % 2, c = f ? '#ffffff' : on ? (w === 'hero' ? (sc && sc.last && B.pulse > .35 ? '#ff3a56' : '#6a9cf5') : '#d9b8ff') : '#3a2f4a'; for (let j = -3; j <= 3; j++) { const q = 3 - Math.abs(j); if (on || f) rect(X + 3 - q, Y + 3 + j, q * 2 + 1, 1, c); else { rect(X + 3 - q, Y + 3 + j, 1, 1, c); rect(X + 3 + q, Y + 3 + j, 1, 1, c); } } }

@@ -54,11 +54,12 @@ async function askMe() {   // -> { self } / { trick } / null (something else hap
     }
   } finally { M.asking = false; M.left = null; }
 }
+const loadCues = (n, shut) => [[.25, 'open'], ...Array.from({ length: n }, (_, k) => [LOAD.t0 + (k + 1) * LOAD.w, 'in']), [shut + .2, 'shut'], [shut + .24, 'whirl']];
 async function playLoad(e) {
   const D = B.duel, dry = D.cyl > 0; if (dry) await note('이제 터질 탄이 없다. 실린더를 새로 채운다.', 2);
   putSnap(e.s); D.cyl = e.s.cyl; D.row = 0; D.rot = -.5; D.spin = true; D.bpm = 0; const n = e.s.count, live = e.s.live;
   B.text = wrap(`새 실린더. ${n}칸 중 실탄 ${live}발, 공포탄 ${n - live}발.`, 268); const shut = LOAD.t0 + n * LOAD.w + .22;
-  await duelGun(D, 'load', 'hero', { live, n, shut, len: shut + 1.75, cues: [[.25, 'open'], ...Array.from({ length: n }, (_, k) => [LOAD.t0 + (k + 1) * LOAD.w, 'in']), [shut + .2, 'shut'], [shut + .24, 'whirl']] });
+  await duelGun(D, 'load', 'hero', { live, n, shut, len: shut + 1.75, cues: loadCues(n, shut) });
   D.rot = -.5; D.spin = false; D.row = n; sfx('cancel');
   await note(`내 속임수: ${handText(D.hand.hero)}`, 3.5);
 }
@@ -66,11 +67,16 @@ async function playTrick(e) {
   const D = B.duel, who = side(e.who), me = who === 'hero', [name] = TRICKS[e.k], foe = foeName(), k = e.k; sfx('glitch');
   if (me) await flash(`「${name}」`, .5); else { D.pose = 'self'; await flash(`${jo(foe, '이', '가')} 「${name}」${jong(name) ? '을' : '를'} 썼다.`, .9); D.pose = 'idle'; }
   const rot0 = D.rot, left = { n: D.ch.length, left: D.ch.length - D.i };
-  putSnap(e.s); if (k === 'trash') D.row = Math.max(D.row, 0);
-  await duelGun(D, k, who, { ...left, hot: !!e.val, ...(k === 'trash' ? { left: left.left } : k === 'undo' ? { left: left.left + 1 } : {}) });
+  putSnap(k === 'pill' ? { ...e.s, life: { [M.me]: D.life.hero, [M.foe]: D.life.boss } } : e.s); if (k === 'trash') D.row = Math.max(D.row, 0);
+  await duelGun(D, k, who, { ...left, hot: !!e.val, gain: e.got, ...(k === 'trash' ? { left: left.left } : k === 'undo' ? { left: left.left + 1 } : {}) });
   if (k === 'peek') await note(me ? `약실 안이 비친다. ${shellWord(e.val)}이다.` : `${jo(foe, '이', '가')} 약실 안을 들여다봤다.`);
   if (k === 'amp') await note('탄이 부풀어 올랐다. 이번 발이 터지면 목숨을 1개 더 가져간다.');
   if (k === 'undo') { for (let t = 0; t < .5; t += dt) { D.rot = rot0 - t / .5; await frame(); } D.rot = D.i - .5; tone(400, 1200, .2, .06); await note(`실린더가 거꾸로 돌았다. 방금 쏜 ${shellWord(e.val)}이 약실로 돌아왔다.`); }
+  if (k === 'pill') {
+    const at = DUEL_AT[who], g = e.got; D.life[who] = e.s.life[e.who];
+    if (g < 0) { duelShatter(D, who, -g); D.lost = { who, n: -g, t: 0 }; B.shake = .25; thump(.8); } else sfx(g ? 'heal' : 'cancel'); pop(g > 0 ? '+' + g : `${g}`, at[0], at[1] - 40, g > 0 ? '#7af0b0' : g ? '#ff3a56' : '#d9b8ff');
+    await note(g > 0 ? `${me ? '몸이 가벼워진다.' : `${foe}의 숨이 고르다.`} 목숨 ${g}개가 돌아왔다.` : g ? `${me ? '쓰다. 잘못 고른 알약이다.' : `${jo(foe, '이', '가')} 비틀거린다.`} 목숨 ${-g}개를 잃었다.` : `${me ? '달다. 그냥 사탕이었다.' : `${jo(foe, '이', '가')} 고개를 갸웃한다.`} 아무 일도 없다.`);
+  }
   if (k === 'trash') { await note(`${shellWord(e.val)}이었다. 허공으로 날아가 버렸다.`); for (let t = 0; t < .35; t += dt) { D.rot = rot0 + t / .35; await frame(); } D.rot = D.i - .5; }
   if (k === 'flip') { tone(300, 1500, .25, .06); await note(D.know.hero ? `약실 안이 뒤집혔다. 이제 ${shellWord(D.ch[D.i])}이다.` : '약실 안이 뒤집혔다. 무엇이었든, 이제 그 반대다.'); }
 }
@@ -114,16 +120,17 @@ async function runMatch(m) {   // m from game.js. Returns 'win' / 'lose' / 'left
   await note(won ? `${foeName()}의 목숨이 전부 꺼졌다.` : '내 목숨이 전부 꺼졌다.', 3); return won ? 'win' : 'lose';
 }
 function drawMan(look, pose, x, T, flip) { const n = manOf(look, animIdle(POSE[pose], T), flip); pose === 'hit' ? sprGlitch(n, x, 126, 1, 2) : sprFeet(n, x, 126); }
+const listAt = L => L.opts.length > 4 ? [173, 13] : [180, 15];   // where the list starts and how far apart its lines are
 function drawTable(T) {
   ctx.save(); if (B.shake > 0) { B.shake -= dt; ctx.translate(Math.round(Math.random() * 2 - 1), Math.round(Math.random() * 2 - 1)); }
   drawDuelBack(T); const D = B.duel, me = B.party[0]; if (me.flash > 0) me.flash -= dt;
   if (!(me.flash > 0 && Math.floor(me.flash * 20) % 2)) drawMan(M.looks[M.me], D.mine, 70, T + .7, true);
   drawMan(M.looks[M.foe], D.pose, 252, T, false);
-  if (D.gun) gunPaint = paintOf(M.looks[(D.gun.k === 'load' ? D.turn : D.gun.who) === 'hero' ? M.me : M.foe]);   // everybody's own gun
+  if (D.gun) { const l = M.looks[(D.gun.k === 'load' ? D.turn : D.gun.who) === 'hero' ? M.me : M.foe]; gunPaint = D.gun.k === 'pill' ? pillOf(l) : paintOf(l); }   // everybody's own gun and pill
   drawFxList(); drawDuel(); if (!D.gun) { plate(M.names[M.me], 48, 150, '#9ab8f5'); plate(M.names[M.foe], 272, 150, '#d9b8ff'); }
   ctx.drawImage(IMG['ui2/sel_panel'], 0, 170, W, 73);
   if (B.text) { text('>', 16, 178, '#fff'); text(B.text, 26, 178, '#fff'); if (B.more && Math.floor(T * 2.5) % 2) for (let j = 0; j < 4; j++) rect(300 + j, 226 + j, 7 - j * 2, 1, '#d9b8ff'); }
-  if (B.list) { const L = B.list, rows = Math.ceil(L.opts.length / 2); L.opts.forEach((o, k) => text(o, 32 + k % 2 * 140, 180 + (k >> 1) * 15, k === L.sel ? '#b27cff' : '#fff')); spr('ui/ui_cursor', 20 + L.sel % 2 * 140, 180 + (L.sel >> 1) * 15); if (L.desc[L.sel]) text(wrap(L.desc[L.sel], 290), 20, 184 + rows * 15, '#d9b8ff'); }
+  if (B.list) { const L = B.list, rows = Math.ceil(L.opts.length / 2); [y0, dy] = listAt(L); L.opts.forEach((o, k) => text(o, 32 + k % 2 * 140, y0 + (k >> 1) * dy, k === L.sel ? '#b27cff' : '#fff')); spr('ui/ui_cursor', 20 + L.sel % 2 * 140, y0 + (L.sel >> 1) * dy); if (L.desc[L.sel]) text(wrap(L.desc[L.sel], 290), 20, y0 + 3 + rows * dy, '#d9b8ff'); }
   if (M.left !== null && M.left !== undefined && M.left < 15) plate(String(Math.max(0, Math.ceil(M.left))), 160, 20, M.left < 6 ? '#ff3a56' : '#ffd765');
   for (const p of B.pops) { p.t += dt; text(p.s, p.x, p.y - p.t * 20, p.col, 'center'); } B.pops = B.pops.filter(p => p.t < .8);
   if (B.flashW > 0) { B.flashW -= dt; rect(0, 0, W, H, '#ffffff'); } ctx.restore();

@@ -119,13 +119,20 @@ function showActs(L) {   // the choices as real buttons under the picture (touch
   L.opts.forEach((o, k) => { const b = document.createElement('button'), i = document.createElement('small'); b.type = 'button'; b.textContent = o; i.textContent = L.desc[k] || ''; b.append(i); b.onclick = () => { L.sel = k; L.got = k; }; box.append(b); });
   if (L.opts[0] !== '나에게 쏜다') { const b = document.createElement('button'); b.type = 'button'; b.className = 'back'; b.textContent = '뒤로'; b.onclick = () => { L.got = -1; }; box.append(b); }
 }
-function dress() {   // the page with the four rows; a change is sent at once, so the other side sees it too
+function dress() {   // the page with the rows; a change is sent at once, so the other side sees it too
   const box = $('rows'); box.textContent = ''; const set = () => { keepLook(); if (R) { R.looks[R.me] = myLook; send({ k: 'look', look: myLook }); save(); } sfx('move'); };
-  LOOKS.forEach(([name, o], i) => {
-    const row = document.createElement('div'), n = document.createElement('span'), v = document.createElement('output'), show = () => { v.textContent = o[myLook[i]]; }; row.className = 'row pick'; n.textContent = name;
-    const b = [-1, 1].map(d => { const e = document.createElement('button'); e.type = 'button'; e.textContent = d < 0 ? '◀' : '▶'; e.setAttribute('aria-label', `${name} ${d < 0 ? '이전' : '다음'}`); e.onclick = () => { myLook = myLook.map((q, k) => k === i ? (q + d + o.length) % o.length : q); show(); set(); }; return e; });
-    row.append(n, b[0], v, b[1]); box.append(row); show(); });
+  const row = (name, text, turn) => { const e = document.createElement('div'), n = document.createElement('span'), v = document.createElement('output'); e.className = 'row pick'; n.textContent = name; v.textContent = text();
+    const b = [-1, 1].map(d => { const q = document.createElement('button'); q.type = 'button'; q.textContent = d < 0 ? '◀' : '▶'; q.setAttribute('aria-label', `${name} ${d < 0 ? '이전' : '다음'}`); q.onclick = () => { turn(d); all.forEach(f => f()); set(); }; return q; });
+    e.append(n, b[0], v, b[1]); box.append(e); all.push(() => { v.textContent = text(); }); }, all = [];
+  row('캐릭터', () => setOf(myLook) < 0 ? '직접 꾸미기' : SETS[setOf(myLook)][0], d => { const k = setOf(myLook), n = SETS.length; myLook = wearSet(myLook, SETS[k < 0 ? (d > 0 ? 0 : n - 1) : (k + d + n) % n]); });
+  for (const i of ROWS) { const [name, o] = LOOKS[i]; row(name, () => o[myLook[i]], d => { myLook = myLook.map((q, k) => k === i ? (q + d + o.length) % o.length : q); }); }
+  const show = $('show'); show.textContent = ''; for (const k of ['load', ...Object.keys(TRICKS)]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = k === 'load' ? '장전' : TRICKS[k][0]; b.onclick = () => demo(k); show.append(b); }
   $('dice').onclick = () => { myLook = anyLook(); set(); dress(); }; page('look');
+}
+let demoD = null;   // the trick that is being shown on the dress-up page, with your own gun; the menu steps aside where it would cover it
+async function demo(k) {
+  audioInit(); if (demoD) return; const D = demoD = { ch: [1, 0, 1, 0, 0, 1], i: 0, gun: null }, n = 6, shut = LOAD.t0 + n * LOAD.w + .22; document.body.classList.add('demo');
+  try { await duelGun(D, k, 'hero', k === 'load' ? { live: 2, n, shut, len: shut + 1.75, cues: loadCues(n, shut) } : { hot: true, gain: 1 }); if (k === 'pill') sfx('heal'); } finally { demoD = null; document.body.classList.remove('demo'); }
 }
 for (const b of document.querySelectorAll('.dress')) b.onclick = dress; $('done').onclick = () => { page('title'); if (R) lobby(); };
 const link = () => location.origin + location.pathname + location.search + '#' + R.code;
@@ -147,17 +154,19 @@ for (const k of ['bgm', 'sfx']) { const e = $(k); e.value = VOL[k]; e.oninput = 
 try { $('name').value = localStorage.getItem('rr_name') || ''; } catch (_) { } $('name').onchange = () => { try { localStorage.setItem('rr_name', myName()); } catch (_) { } };
 $('tricks').innerHTML = Object.values(TRICKS).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 cv.addEventListener('pointerdown', e => {   // a tap picks a choice, or moves the text on
-  if (!playing()) return; e.preventDefault(); const L = B.list; if (!L) return queued.add('ok'); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, k = Math.floor((y - 178) / 15) * 2 + (x > 160 ? 1 : 0);
-  if (y >= 178 && k < L.opts.length) { L.sel = k; L.got = k; } });
-cv.addEventListener('pointermove', e => { const L = B.list; if (!L || e.pointerType === 'touch') return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, k = Math.floor((y - 178) / 15) * 2 + (x > 160 ? 1 : 0); if (y >= 178 && k < L.opts.length) L.sel = k; });
+  if (demoD) return queued.add('ok');
+  if (!playing()) return; e.preventDefault(); const L = B.list; if (!L) return queued.add('ok'); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, [y0, dy] = listAt(L), k = Math.floor((y - y0 + 2) / dy) * 2 + (x > 160 ? 1 : 0);
+  if (y >= y0 - 2 && k < L.opts.length) { L.sel = k; L.got = k; } });
+cv.addEventListener('pointermove', e => { const L = B.list; if (!L || e.pointerType === 'touch') return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, [y0, dy] = listAt(L), k = Math.floor((y - y0 + 2) / dy) * 2 + (x > 160 ? 1 : 0); if (y >= y0 - 2 && k < L.opts.length) L.sel = k; });
 
 // ---------------- the picture behind the menu: the room, two players, a cylinder that turns
-const rival = [1, 1, 1, 2, 0, 0];   // 행인, across the table on the title
+const rival = [1, 1, 1, 2, 0, 0, 0, 0, 0];   // 행인, across the table on the title
 const menuBack = T => { const D = B.duel; B.duel = null; drawDuelBack(T); B.duel = D; };
 function drawLookScene(T) {   // dressing up: three times as big, going through the poses, with the gun beside it
-  menuBack(T); const t = T % 7, p = t < 3.4 ? 'idle' : t < 5 ? 'aim' : t < 6.4 ? 'self' : 'hit'; spr(manOf(myLook, animIdle(POSE[p], T), true), 78 - 75, 158 - 141, 3);
-  const m = gunM = gunM || gunModel(), G = gm.of(gm.rx(.28), gm.ry(Math.sin(T * .9) * .7), gm.at(-12, 4, 0)), c = { ...GCAM }; gunPaint = paintOf(myLook); Object.assign(GCAM, { px: 1.12, cx: 226, cy: 74 });
-  ctx.drawImage(gunRaster([[m.body, G], [gunCyl(6), gm.of(G, gm.rx(T * 1.2))], [m.ham, gm.of(G, gm.at(-19, 3, 0))]]), 0, 0); Object.assign(GCAM, c); rect(0, 170, W, 70, '#000');
+  menuBack(T); if (demoD) { gunPaint = demoD.gun && demoD.gun.k === 'pill' ? pillOf(myLook) : paintOf(myLook); drawDuelGun(demoD); rect(0, 172, W, 68, '#000'); if (demoD.gun) { const k = demoD.gun.k; text(k === 'load' ? '장전' : `「${TRICKS[k][0]}」`, 160, 182, '#d9b8ff', 'center'); } return; }
+  const t = T % 7, p = t < 3.4 ? 'idle' : t < 5 ? 'aim' : t < 6.4 ? 'self' : 'hit'; spr(manOf(myLook, animIdle(POSE[p], T), true), 78 - (25 + SIDE) * 3, 172 - (47 + TOP) * 3, 3);
+  const m = gunM = gunM || gunModel(), G = gm.of(gm.rx(.28), gm.ry(Math.sin(T * .9) * .7), gm.at(-12, 4, 0)), c = { ...GCAM }; gunPaint = { ...paintOf(myLook), ...pillOf(myLook) }; Object.assign(GCAM, { px: 1.12, cx: 226, cy: 74 });
+  ctx.drawImage(gunRaster([[m.body, G], [gunCyl(6), gm.of(G, gm.rx(T * 1.2))], [m.ham, gm.of(G, gm.at(-19, 3, 0))], ...[[0, 'red'], [Math.PI, 'white']].map(([a, s]) => [m.half, gm.of(gm.at(-58, 40 + Math.sin(T * 2) * 2, 20), gm.rz(.35), gm.ry(Math.sin(T * .9) * .5 + a), gm.rx(T)), { s }])]), 0, 0); Object.assign(GCAM, c); rect(0, 170, W, 70, '#000');
 }
 function drawMenuScene(T) {
   menuBack(T); const n = 6, step = Math.floor(T / 1.6), k = Math.min(1, (T / 1.6 - step) * 5), D = { ch: Array(n).fill(0), i: -1, out: [], boom: [], know: {}, rot: step + k * k * (3 - 2 * k), y: 12, invK: 1, spin: true };

@@ -7,7 +7,7 @@
 <meta name="description" content="방 코드로 친구와 하는 1:1 도트 러시안룰렛">
 <meta property="og:title" content="러시안룰렛 1:1"><meta property="og:description" content="방 코드로 들어와서 한 판!">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23000' stroke='%23fff'/%3E%3Cg fill='%23000' stroke='%23fff'%3E%3Ccircle cx='8' cy='3.8' r='1.8' fill='%23ff2a3a'/%3E%3Ccircle cx='11.6' cy='5.9' r='1.8'/%3E%3Ccircle cx='11.6' cy='10.1' r='1.8'/%3E%3Ccircle cx='8' cy='12.2' r='1.8'/%3E%3Ccircle cx='4.4' cy='10.1' r='1.8'/%3E%3Ccircle cx='4.4' cy='5.9' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="font.css?v=20261227d"><link rel="stylesheet" href="style.css?v=20261227d">
+<link rel="stylesheet" href="font.css?v=20261227f"><link rel="stylesheet" href="style.css?v=20261227f">
 </head>
 <body data-page="title">
 <main>
@@ -32,6 +32,7 @@
     </section>
     <section class="panel" data-on="look" hidden>
       <div id="rows"></div>
+      <p class="cap">눌러서 속임수 모션 보기</p><div id="show"></div>
       <div class="row two"><button id="dice" type="button">무작위</button><button id="done" class="main" type="button">완료</button></div>
     </section>
     <section class="panel" data-on="end" hidden>
@@ -53,7 +54,7 @@
     <li>나에게 쏴서 찰칵이면 한 번 더 쏘고, 판돈이 1 오른다. (최대 4)</li>
     <li>상대에게 쏘면 터지든 안 터지든 차례가 넘어가고, 판돈은 1로 돌아간다.</li>
     <li>터지면 맞은 쪽이 판돈만큼 목숨을 잃는다. 목숨이 먼저 다 꺼지면 진다.</li>
-    <li>속임수는 한 차례에 하나. 새 실린더마다 네 개까지 다시 채운다.</li>
+    <li>속임수는 한 차례에 하나. 새 실린더마다 네 개까지 다시 채우고, 알약은 매 차례 하나씩 생긴다.</li>
     <li>45초 안에 고르지 않으면 상대에게 쏜다.</li>
   </ol>
   <h2>속임수</h2><dl id="tricks"></dl>
@@ -62,6 +63,6 @@
   <label class="row"><span>효과음</span><input id="sfx" type="range" min="0" max="10"></label>
   <button id="close" class="main" type="button">닫기</button>
 </div></div>
-<script src="art.js?v=20261227d"></script><script src="base.js?v=20261227d"></script><script src="engine.js?v=20261227d"></script><script src="rules.js?v=20261227d"></script><script src="table.js?v=20261227d"></script><script src="look.js?v=20261227d"></script><script src="duel.js?v=20261227d"></script><script src="net.js?v=20261227d"></script><script src="game.js?v=20261227d"></script>
+<script src="art.js?v=20261227f"></script><script src="base.js?v=20261227f"></script><script src="engine.js?v=20261227f"></script><script src="rules.js?v=20261227f"></script><script src="table.js?v=20261227f"></script><script src="look.js?v=20261227f"></script><script src="duel.js?v=20261227f"></script><script src="net.js?v=20261227f"></script><script src="game.js?v=20261227f"></script>
 </body>
 </html>
