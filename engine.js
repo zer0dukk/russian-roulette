@@ -35,6 +35,16 @@ const SFX = {
   slash: () => tone(1200, 200, 0.15), glitch: () => noise(0.35, 0.06), heal: () => tone(500, 1000, 0.25),
   knock: () => [0, 210, 420].forEach(t => setTimeout(() => { thump(.8); tone(170, 80, .09, .14, 'triangle'); noise(.04, .07); }, t)),
   heart: (gap = 190) => { thump(1); setTimeout(() => thump(0.75), gap); },
+  clack: () => {   // dry fire, 철-컥: the hammer drops (thin, bright), then the metal seats (lower, louder, short ring) (user, 2026-12-28)
+    if (!AC) return;
+    const t0 = AC.currentTime, out = SFXG || AC.destination;
+    const env = (at, v, len) => { const g = AC.createGain(); g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0008, at + len); g.connect(out); return g; };
+    const hiss = (at, f, q, v, len) => { const n = Math.ceil(AC.sampleRate * len), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = AC.createBufferSource(), k = AC.createBiquadFilter(); k.type = 'bandpass'; k.frequency.value = f; k.Q.value = q; s.buffer = b; s.connect(k); k.connect(env(at, v, len)); s.start(at); };
+    const ring = (at, f0, f1, v, len, type) => { const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + len); o.connect(env(at, v, len)); o.start(at); o.stop(at + len); };
+    hiss(t0, 3400, .9, .55, .035); ring(t0, 2310, 2200, .07, .045, 'square'); ring(t0, 420, 260, .12, .03, 'triangle');
+    const t = t0 + .085; hiss(t, 1500, .7, .55, .06); hiss(t, 4200, 1.2, .2, .025); ring(t, 250, 105, .34, .075, 'triangle');
+    for (const [f, v, len] of [[1130, .05, .08], [1790, .04, .11], [2870, .025, .13]]) ring(t, f, f * .985, v, len, 'square');
+  },
   gunshot: () => { noise(0.35, 0.35); thump(1.2); tone(2400, 300, 0.12, 0.12, 'sawtooth'); },
   encounter: () => tone(200, 1400, 0.3), win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f, 0.09), i * 90)),
 };

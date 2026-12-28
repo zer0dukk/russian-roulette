@@ -96,7 +96,7 @@ async function playShot(e) {   // the flat cylinder and the heartbeat only, no 3
     for (let k = 0; k < 34; k++) { const a = (self ? me ? Math.PI : 0 : to === 'boss' ? 0 : Math.PI) + (Math.random() - .5) * 2.2, v = 40 + Math.random() * 170; D.bits.push({ x: at[0], y: at[1] + (Math.random() - .5) * 16, u: Math.cos(a) * v, v: Math.sin(a) * v * .8 - 30, t: Math.random() * .3, s: 1 + (k % 3), c: to === 'hero' ? ['#ff3a56', '#a81030', '#ffd0d8'][k % 3] : ['#ff3a56', '#a81030', '#827a4a'][k % 3] }); }
     await wait(.55); await note(`탕! ${to === 'boss' ? jo(foe, '이', '가') : '내가'} 목숨 ${e.loss}개를 잃었다.`);
   } else {
-    sfx('cancel'); noise(.03, .07); const more = me ? '한 번 더 쏜다.' : `${jo(foe, '이', '가')} 한 번 더 쏜다.`;
+    sfx('clack'); const more = me ? '한 번 더 쏜다.' : `${jo(foe, '이', '가')} 한 번 더 쏜다.`;
     await note(self ? `찰칵. ${more}${e.up ? ` 판돈이 ${e.s.stake}${e.s.stake === 3 ? '으' : ''}로 올랐다.` : ''}` : `찰칵. 차례가 ${me ? foe : '나'}에게 넘어간다.`, 2.4);
   }
   D.aim = null; D.pose = D.mine = 'idle'; for (let t = 0; t < .25; t += dt) { D.rot = i + .5 * t / .25; await frame(); } D.rot = i + .5; tone(1700, 1400, .02, .07);
